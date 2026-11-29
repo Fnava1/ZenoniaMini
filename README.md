@@ -1,8 +1,8 @@
 # ZenoniaMini
 
-Native ARMv7-A compatibility wrapper and OnionOS Port for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus**.
-
+ARMv7-A wrapper for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus**.
 ---
+-> Zenonia 1 remastered WIP
 
 ## Notes
 - **Display Modes (`SIZE`)**:
