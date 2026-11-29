@@ -1,0 +1,2 @@
+*.sh text eol=lf
+*.port text eol=lf

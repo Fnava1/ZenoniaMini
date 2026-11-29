@@ -1,0 +1,29 @@
+# Build & Dist
+/build/
+/dist/
+/zenonia3_wrapper
+*.o
+*.a
+
+# Clean-Room BYOD: never commit proprietary game files or Windows packers
+*.apk
+*.ipa
+*.pak
+*.dat
+*.win
+*.so
+*.so.*
+*.exe
+/userdata/
+/assets/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.sav
+*.rejected
+
+# AI intermediate reports (keep repo clean)
+*_report.md
+concepts_brief.md
+design_draft.md
