@@ -23,7 +23,11 @@
 *.sav
 *.rejected
 
-# AI intermediate reports (keep repo clean)
+# AI intermediate reports & local tooling (keep GitHub source-only)
 *_report.md
 concepts_brief.md
 design_draft.md
+/.trail/
+/AGENTS.md
+/imgs de botones/
+*.zip
