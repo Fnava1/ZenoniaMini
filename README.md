@@ -13,6 +13,19 @@ Native ARMv7-A compatibility wrapper and OnionOS Port for **Zenonia 3: The Midga
 
 ---
 
+## Controls (Miyoo Mini Plus)
+
+| Button | In-Game | Menus |
+| :--- | :--- | :--- |
+| **D-Pad** | Move | Navigate |
+| **A** | Attack / Interact | Confirm / Select |
+| **B** | Quick-Slot 1 | Cancel / Back |
+| **Y / X / L1 / R1 / R2** | Quick-Slots 2–6 | — |
+| **SELECT** | Rotate Quick-Slot bar | — |
+| **START** | Open In-Game Menu / Pause | Close / Resume |
+
+---
+
 ## Installation
 
 1. Download the last release (or build `zenonia3_wrapper` and combine with `packaging/PORTS/`).
