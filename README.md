@@ -1,6 +1,7 @@
 # ZenoniaMini
 
 ARMv7-A wrapper for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus**.
+
 ---
 -> Zenonia 1 remastered WIP
 
