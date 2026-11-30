@@ -1,11 +1,17 @@
 # ZenoniaMini
 
-ARMv7-A wrapper for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus**.
+ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus** (OnionOS).
 
 ---
--> Zenonia 1 remastered WIP
 
-## Notes
+## Supported Games
+
+### Zenonia 1 (`zenonia1_wrapper`)
+- **Display**: Native `320×240` scaled **2× integer (`640×480`)** with crisp pixel-art HUD button badges (`B`, `Y`, `X`, `R1`).
+- **Audio**: 51 in-memory WAV sound effects & BGM tracks from `Zenonia1.apk`.
+- **Gameplay**: Walk-and-attack queuing (`A` without releasing D-Pad) and 4-slot quick bar.
+
+### Zenonia 3 (`zenonia3_wrapper`)
 - **Display Modes (`SIZE`)**:
   - `NATIVE` (`400×300 → 640×480`, default)
   - `STRETCHED` (`400×240 → 640×480`)
@@ -16,6 +22,19 @@ ARMv7-A wrapper for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.ap
 
 ## Controls (Miyoo Mini Plus)
 
+### Zenonia 1
+| Button | In-Game | Menus |
+| :--- | :--- | :--- |
+| **D-Pad** | Move | Navigate |
+| **A** | Attack / Interact (usable while moving) | Confirm / Select |
+| **B / Y / X / R1** | Quick-Slots 1–4 | **B**: Cancel / Back |
+| **L1 / R1** | — | Previous / Next Tab |
+| **R2** | Toggle Map | — |
+| **SELECT** | Rotate Quick-Slot bar | — |
+| **START** | Open In-Game Menu / Pause | Close / Resume |
+| **MENU** | Clean Exit | Clean Exit |
+
+### Zenonia 3
 | Button | In-Game | Menus |
 | :--- | :--- | :--- |
 | **D-Pad** | Move | Navigate |
@@ -24,16 +43,18 @@ ARMv7-A wrapper for **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.ap
 | **Y / X / L1 / R1 / R2** | Quick-Slots 2–6 | — |
 | **SELECT** | Rotate Quick-Slot bar | — |
 | **START** | Open In-Game Menu / Pause | Close / Resume |
+| **MENU** | Clean Exit | Clean Exit |
 
 ---
 
-## Installation
+## Installation (BYOD)
 
-1. Download the last release (or build `zenonia3_wrapper` and combine with `packaging/PORTS/`).
+1. Download the release ZIP for your game (`Zenonia1-MiyooMiniPlus-Port-BYOD.zip` or `Zenonia3-MiyooMiniPlus-Port-BYOD.zip`) or build from source.
 2. Extract its contents into `/mnt/SDCARD/Roms/PORTS/` on your microSD card.
-3. *(Optional)* Copy your own **`Zenonia 3.apk`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia3/`.
-4. *(Optional)* Copy **`ZENONIA 3 v1.2.1.ipa`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia3/` for HD title/menu graphics.
-5. On your Miyoo, open **Games → Ports**, press **Import Ports**, and launch **Action RPG → Zenonia 3**.
+3. Copy your own APK/IPA data files:
+   - **Zenonia 1:** copy **`Zenonia1.apk`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia1/`.
+   - **Zenonia 3:** copy **`Zenonia 3.apk`** (and optionally **`ZENONIA 3 v1.2.1.ipa`** for HD title/menu graphics) into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia3/`.
+4. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia 1** or **Zenonia 3**.
 
 ---
 
@@ -48,4 +69,12 @@ docker run --rm -v "${PWD}:/workspace" -w /workspace aemiii91/miyoomini-toolchai
   cmake --build build -j 4
 ```
 
-The compiled binary is output to `build/zenonia3_wrapper`.
+Compiled binaries are output to `build/zenonia1_wrapper` and `build/zenonia3_wrapper`.
+
+To strip release binaries and generate OnionOS release ZIPs in `dist/`:
+
+```sh
+docker run --rm -v "${PWD}:/workspace" -w /workspace aemiii91/miyoomini-toolchain:latest \
+  bash -c "cp build/zenonia1_wrapper build/zenonia1_wrapper.stripped && cp build/zenonia3_wrapper build/zenonia3_wrapper.stripped && /opt/miyoomini-toolchain/bin/arm-linux-gnueabihf-strip --strip-all build/zenonia1_wrapper.stripped build/zenonia3_wrapper.stripped"
+python packaging/build_releases.py
+```
