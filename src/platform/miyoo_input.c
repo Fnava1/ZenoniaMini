@@ -171,3 +171,7 @@ int miyoo_input_get_cursor(int *out_x400, int *out_y240) {
     if (out_y240) *out_y240 = g_cursor_y;
     return 1;
 }
+
+int miyoo_input_is_dpad_held(void) {
+    return g_dpad_active != 0;
+}

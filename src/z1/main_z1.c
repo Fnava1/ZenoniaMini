@@ -7,6 +7,7 @@
 #include "platform/miyoo_fb.h"
 #include "platform/miyoo_input.h"
 #include "platform/miyoo_rumble.h"
+#include "z1/miyoo_hud_badges_z1.h"
 
 #include <signal.h>
 #include <stdint.h>
@@ -75,9 +76,118 @@ typedef void (*native_event_fn)(void *env, jobject obj, jint type, jint p1, jint
 static native_event_fn g_fn_event = NULL;
 static void *g_env = NULL;
 
+typedef void *(*gameui_inst_fn)(void);
+typedef int (*gameui_flag_fn)(void *ui);
+typedef int (*gameui_qs_fn)(void *ui, int gs_vkey);
+
+typedef void *(*objmgr_player_fn)(void *om);
+typedef void (*player_action_fn)(void *player);
+typedef void (*player_move_fn)(void *player, int dir);
+typedef int (*player_flag_fn)(void *player);
+typedef void (*sound_stop_fn)(void *snd);
+
+extern void miyoo_audio_stop_bgm(void);
+
+static void **g_gameui_singleton_ptr = NULL;
+static gameui_flag_fn g_gameui_ismain = NULL;
+static gameui_flag_fn g_gameui_iswmap = NULL;
+static gameui_flag_fn g_sayui_isopen = NULL;
+static gameui_qs_fn g_gameui_keypress_qs = NULL;
+
+static void **g_objmgr_singleton_ptr = NULL;
+static objmgr_player_fn g_objmgr_get_player = NULL;
+static player_action_fn g_player_on_action = NULL;
+static player_move_fn g_orig_move_key_proc = NULL;
+static player_flag_fn g_player_is_attacking = NULL;
+static sound_stop_fn g_orig_forced_stop_bgm = NULL;
+static sound_stop_fn g_orig_sound_suspend = NULL;
+
+static int g_attack_pending = 0;
+
+static int is_pure_gameplay(void);
+
+static void hook_forced_stop_bgm(void *snd) {
+    void *ui = g_gameui_singleton_ptr ? *g_gameui_singleton_ptr : NULL;
+    if (ui) {
+        /* Keep map BGM playing during pause menus and NPC/quest popups */
+        return;
+    }
+    miyoo_audio_stop_bgm();
+    if (g_orig_forced_stop_bgm) g_orig_forced_stop_bgm(snd);
+}
+
+static void hook_sound_suspend(void *snd) {
+    miyoo_audio_stop_bgm();
+    if (g_orig_sound_suspend) g_orig_sound_suspend(snd);
+}
+
+static void try_pending_attack(void *player) {
+    if (g_attack_pending <= 0 || !player || !g_player_on_action) return;
+    g_player_on_action(player);
+    if (g_player_is_attacking && g_player_is_attacking(player)) {
+        g_attack_pending = 0;
+    }
+}
+
+static void hook_move_key_proc(void *player, int dir) {
+    if (g_attack_pending > 0 && is_pure_gameplay()) {
+        try_pending_attack(player);
+        if (g_attack_pending > 0) {
+            /* Let current tile step finish without queuing another step */
+            return;
+        }
+    }
+    if (g_orig_move_key_proc) g_orig_move_key_proc(player, dir);
+}
+
+static int is_pure_gameplay(void) {
+    if (!g_gameui_singleton_ptr) return 0;
+    void *ui = *g_gameui_singleton_ptr;
+    if (!ui) return 0;
+    if (g_gameui_ismain && g_gameui_ismain(ui)) return 0;
+    if (g_gameui_iswmap && g_gameui_iswmap(ui)) return 0;
+    if (g_sayui_isopen && g_sayui_isopen((char *)ui + 4)) return 0;
+    return 1;
+}
+
 static void on_key_event(int pressed, int gsvkey) {
+    if (is_pure_gameplay() && g_gameui_singleton_ptr) {
+        int qs_vkey = -1;
+        switch (gsvkey) {
+            case '1': qs_vkey = 1; break; /* B  -> Slot 1 */
+            case '3': qs_vkey = 3; break; /* Y  -> Slot 2 */
+            case '7': qs_vkey = 7; break; /* X  -> Slot 3 */
+            case '0': qs_vkey = 9; break; /* R1 -> Slot 4 */
+            default: break;
+        }
+        if (qs_vkey >= 0 && g_gameui_keypress_qs) {
+            if (pressed) {
+                void *ui = *g_gameui_singleton_ptr;
+                if (ui) g_gameui_keypress_qs(ui, qs_vkey);
+            }
+            return;
+        }
+        /* Attack (A = -5) while walking: queue OnAction without interrupting held D-Pad */
+        if (gsvkey == -5 && miyoo_input_is_dpad_held() &&
+            g_objmgr_singleton_ptr && g_objmgr_get_player && g_player_on_action) {
+            if (pressed) {
+                void *om = *g_objmgr_singleton_ptr;
+                void *player = om ? g_objmgr_get_player(om) : NULL;
+                if (player) {
+                    g_attack_pending = 20;
+                    try_pending_attack(player);
+                }
+            }
+            return;
+        }
+    } else {
+        /* Menus: B -> Back (-16), L1 -> Prev Tab ('1'), R1 -> Next Tab ('3') */
+        if (gsvkey == '1') gsvkey = -16;
+        else if (gsvkey == '9') gsvkey = '1';
+        else if (gsvkey == '0') gsvkey = '3';
+    }
     if (g_fn_event && g_env) {
-        g_fn_event(g_env, NULL, pressed ? 1 : 2, gsvkey, 0, 0);
+        g_fn_event(g_env, NULL, pressed ? 2 : 3, gsvkey, 0, 0);
     }
 }
 
@@ -139,6 +249,24 @@ int main(int argc, char **argv) {
     free(so_buf);
     g_mod_bias = mod.load_bias;
     g_mod_end = mod.load_bias + mod.size;
+
+    g_gameui_singleton_ptr = (void **)so_find_symbol(&mod, "_ZN12CGsSingletonI9CMvGameUIE13ms_pSingletonE");
+    g_gameui_ismain = (gameui_flag_fn)so_find_symbol(&mod, "_ZNK9CMvGameUI12IsOpenMainUIEv");
+    g_gameui_iswmap = (gameui_flag_fn)so_find_symbol(&mod, "_ZN9CMvGameUI14IsOpenWorldMapEv");
+    g_sayui_isopen = (gameui_flag_fn)so_find_symbol(&mod, "_ZN6CSayUI8IsOpenedEv");
+    g_gameui_keypress_qs = (gameui_qs_fn)so_find_symbol(&mod, "_ZN9CMvGameUI17KeyPressQuickSlotE6GsVKey");
+
+    g_objmgr_singleton_ptr = (void **)so_find_symbol(&mod, "_ZN12CGsSingletonI12CMvObjectMgrE13ms_pSingletonE");
+    g_objmgr_get_player = (objmgr_player_fn)so_find_symbol(&mod, "_ZN12CMvObjectMgr9GetPlayerEv");
+    g_player_on_action = (player_action_fn)so_find_symbol(&mod, "_ZN9CMvPlayer8OnActionEv");
+    g_orig_move_key_proc = (player_move_fn)so_find_symbol(&mod, "_ZN9CMvPlayer11MoveKeyProcE7EnumDir");
+    g_player_is_attacking = (player_flag_fn)so_find_symbol(&mod, "_ZNK12CMvCharacter11IsAttackingEv");
+    g_orig_forced_stop_bgm = (sound_stop_fn)so_find_symbol(&mod, "_ZN8CGsSound13ForcedStopBGMEv");
+    g_orig_sound_suspend = (sound_stop_fn)so_find_symbol(&mod, "_ZN8CGsSound7SuspendEv");
+
+    so_hook_symbol(&mod, "_ZN9CMvPlayer11MoveKeyProcE7EnumDir", (void *)hook_move_key_proc);
+    so_hook_symbol(&mod, "_ZN8CGsSound13ForcedStopBGMEv", (void *)hook_forced_stop_bgm);
+    so_hook_symbol(&mod, "_ZN8CGsSound7SuspendEv", (void *)hook_sound_suspend);
 
     install_crash_handler();
     falso_jni_init(&apk, "userdata");
@@ -209,6 +337,16 @@ int main(int argc, char **argv) {
             on_key_event(0, -5);
         }
         gles1_reset_frame_stats();
+        if (g_attack_pending > 0) {
+            if (is_pure_gameplay() && g_objmgr_singleton_ptr && g_objmgr_get_player) {
+                void *om = *g_objmgr_singleton_ptr;
+                void *player = om ? g_objmgr_get_player(om) : NULL;
+                try_pending_attack(player);
+            } else {
+                g_attack_pending = 0;
+            }
+            if (g_attack_pending > 0) g_attack_pending--;
+        }
         if (fn_render) fn_render(env, NULL);
 
         if (f < 5 || (f % 300) == 0) {
@@ -222,6 +360,9 @@ int main(int argc, char **argv) {
             int sw = 0, sh = 0, spitch = 0;
             const uint16_t *rgb565 = gles1_get_frame_rgb565(&sw, &sh, &spitch);
             if (rgb565) {
+                if (is_pure_gameplay()) {
+                    z1_draw_hud_button_badges((uint16_t *)rgb565, sw, sh, spitch);
+                }
                 int cx = 0, cy = 0;
                 int show_cur = miyoo_input_get_cursor(&cx, &cy);
                 miyoo_fb_present_async(&fb, rgb565, sw, sh, spitch, show_cur, cx, cy);
