@@ -4,14 +4,12 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
 
 ---
 
-## Supported Games
+## Notes
 
-### Zenonia 1 (`zenonia1_wrapper`)
-- **Display**: Native `320×240` scaled **2× integer (`640×480`)** with crisp pixel-art HUD button badges (`B`, `Y`, `X`, `R1`).
-- **Audio**: 51 in-memory WAV sound effects & BGM tracks from `Zenonia1.apk`.
-- **Gameplay**: Walk-and-attack queuing (`A` without releasing D-Pad) and 4-slot quick bar.
+### Zenonia 1 
+- **Display**: Native `320×240` scaled **2× integer (`640×480`)**
 
-### Zenonia 3 (`zenonia3_wrapper`)
+### Zenonia 3 
 - **Display Modes (`SIZE`)**:
   - `NATIVE` (`400×300 → 640×480`, default)
   - `STRETCHED` (`400×240 → 640×480`)
@@ -20,7 +18,7 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
 
 ---
 
-## Controls (Miyoo Mini Plus)
+## Controls 
 
 ### Zenonia 1
 | Button | In-Game | Menus |
@@ -55,6 +53,12 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
    - **Zenonia 1:** copy **`Zenonia1.apk`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia1/`.
    - **Zenonia 3:** copy **`Zenonia 3.apk`** (and optionally **`ZENONIA 3 v1.2.1.ipa`** for HD title/menu graphics) into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia3/`.
 4. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia 1** or **Zenonia 3**.
+
+## Installation (FULL)
+
+1. Download the release ZIP for your game (`Zenonia1-MiyooMiniPlus-Port-FULL.zip` or `Zenonia3-MiyooMiniPlus-Port-FULL.zip`).
+2. Extract its contents into `/mnt/SDCARD/Roms/PORTS/` on your microSD card.
+3. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia 1** or **Zenonia 3**.
 
 ---
 
