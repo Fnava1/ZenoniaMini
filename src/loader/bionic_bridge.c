@@ -54,6 +54,80 @@ static void bionic_cxa_pure_virtual(void) {
     abort();
 }
 
+static void bionic_assert2(const char *file, int line, const char *func, const char *msg) {
+    fprintf(stderr, "[bionic_bridge] ASSERT FAILED %s:%d (%s): %s\n",
+            file ? file : "?", line, func ? func : "?", msg ? msg : "?");
+    abort();
+}
+
+static void *bionic_memcpy_chk(void *dst, const void *src, size_t n, size_t dst_len) {
+    (void)dst_len;
+    return memcpy(dst, src, n);
+}
+
+static void *bionic_memmove_chk(void *dst, const void *src, size_t n, size_t dst_len) {
+    (void)dst_len;
+    return memmove(dst, src, n);
+}
+
+static void *bionic_memset_chk(void *dst, int c, size_t n, size_t dst_len) {
+    (void)dst_len;
+    return memset(dst, c, n);
+}
+
+static char *bionic_strcat_chk(char *dst, const char *src, size_t dst_len) {
+    (void)dst_len;
+    return strcat(dst, src);
+}
+
+static char *bionic_strchr_chk(const char *s, int c, size_t s_len) {
+    (void)s_len;
+    return strchr(s, c);
+}
+
+static char *bionic_strcpy_chk(char *dst, const char *src, size_t dst_len) {
+    (void)dst_len;
+    return strcpy(dst, src);
+}
+
+static size_t bionic_strlcpy_chk(char *dst, const char *src, size_t size, size_t dst_len) {
+    (void)dst_len;
+    size_t slen = strlen(src);
+    if (size > 0) {
+        size_t copy = slen < size - 1 ? slen : size - 1;
+        memcpy(dst, src, copy);
+        dst[copy] = '\0';
+    }
+    return slen;
+}
+
+static size_t bionic_strlen_chk(const char *s, size_t s_len) {
+    (void)s_len;
+    return strlen(s);
+}
+
+static char *bionic_strncat_chk(char *dst, const char *src, size_t n, size_t dst_len) {
+    (void)dst_len;
+    return strncat(dst, src, n);
+}
+
+static char *bionic_strncpy_chk(char *dst, const char *src, size_t n, size_t dst_len) {
+    (void)dst_len;
+    return strncpy(dst, src, n);
+}
+
+static char *bionic_strncpy_chk2(char *dst, const char *src, size_t n, size_t dst_len, size_t src_len) {
+    (void)dst_len;
+    (void)src_len;
+    return strncpy(dst, src, n);
+}
+
+static int bionic_vsprintf_chk(char *dst, int flags, size_t dst_len, const char *fmt, va_list ap) {
+    (void)flags;
+    (void)dst_len;
+    return vsprintf(dst, fmt, ap);
+}
+
 static int bionic_cxa_atexit(void (*func)(void *), void *arg, void *dso) {
     (void)func;
     (void)arg;
@@ -276,6 +350,24 @@ static const SymEntry g_sym_table[] = {
     { "strchr", (void *)strchr },
     { "strstr", (void *)strstr },
     { "strlen", (void *)strlen },
+
+    /* Time & assert */
+    { "clock_gettime", (void *)clock_gettime },
+    { "__assert2", (void *)bionic_assert2 },
+
+    /* FORTIFY_SOURCE _chk wrappers (NDK Clang) */
+    { "__memcpy_chk", (void *)bionic_memcpy_chk },
+    { "__memmove_chk", (void *)bionic_memmove_chk },
+    { "__memset_chk", (void *)bionic_memset_chk },
+    { "__strcat_chk", (void *)bionic_strcat_chk },
+    { "__strchr_chk", (void *)bionic_strchr_chk },
+    { "__strcpy_chk", (void *)bionic_strcpy_chk },
+    { "__strlcpy_chk", (void *)bionic_strlcpy_chk },
+    { "__strlen_chk", (void *)bionic_strlen_chk },
+    { "__strncat_chk", (void *)bionic_strncat_chk },
+    { "__strncpy_chk", (void *)bionic_strncpy_chk },
+    { "__strncpy_chk2", (void *)bionic_strncpy_chk2 },
+    { "__vsprintf_chk", (void *)bionic_vsprintf_chk },
 
     /* Sockets */
     { "socket", (void *)socket },

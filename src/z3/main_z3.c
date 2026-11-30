@@ -5,12 +5,12 @@
 #include "loader/bionic_bridge.h"
 #include "loader/so_loader.h"
 #include "platform/miyoo_fb.h"
-#include "platform/miyoo_hud_icons.h"
+#include "z3/miyoo_hud_icons.h"
 #include "platform/miyoo_input.h"
-#include "platform/miyoo_menu_ux.h"
-#include "platform/miyoo_options_ui.h"
+#include "z3/miyoo_menu_ux.h"
+#include "z3/miyoo_options_ui.h"
 #include "platform/miyoo_rumble.h"
-#include "platform/miyoo_title_ipa.h"
+#include "z3/miyoo_title_ipa.h"
 
 static int g_in_main_menu = 0;
 static int g_was_in_main_menu = 0;

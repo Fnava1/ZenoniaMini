@@ -1,4 +1,4 @@
-#include "platform/miyoo_title_ipa.h"
+#include "z3/miyoo_title_ipa.h"
 #include "apk/apk_reader.h"
 
 #include <stdio.h>

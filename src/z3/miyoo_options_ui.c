@@ -1,5 +1,5 @@
-#include "platform/miyoo_options_ui.h"
-#include "platform/miyoo_options_assets.h"
+#include "z3/miyoo_options_ui.h"
+#include "z3/miyoo_options_assets.h"
 #include "platform/miyoo_rumble.h"
 
 #include <stdio.h>
