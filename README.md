@@ -9,6 +9,9 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
 ### Zenonia 1 
 - **Display**: Native `320×240` scaled **2× integer (`640×480`)**
 
+### Zenonia 2 
+- **Display**: Native `400×300 → 640×480` 
+
 ### Zenonia 3 
 - **Display Modes (`SIZE`)**:
   - `NATIVE` (`400×300 → 640×480`, default)
@@ -24,10 +27,22 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
 | Button | In-Game | Menus |
 | :--- | :--- | :--- |
 | **D-Pad** | Move | Navigate |
-| **A** | Attack / Interact (usable while moving) | Confirm / Select |
+| **A** | Attack / Interact | Confirm / Select |
 | **B / Y / X / R1** | Quick-Slots 1–4 | **B**: Cancel / Back |
 | **L1 / R1** | — | Previous / Next Tab |
 | **R2** | Toggle Map | — |
+| **SELECT** | Rotate Quick-Slot bar | — |
+| **START** | Open In-Game Menu / Pause | Close / Resume |
+| **MENU** | Clean Exit | Clean Exit |
+
+### Zenonia 2
+| Button | In-Game | Menus |
+| :--- | :--- | :--- |
+| **D-Pad** | Move | Navigate |
+| **A** | Attack / Interact | Confirm / Select |
+| **B / Y / X / R1** | Quick-Slots 1–4 | **B**: Cancel / Back |
+| **L1 / R1** | — | Previous / Next Tab |
+| **L1** | Fairy ability | — |
 | **SELECT** | Rotate Quick-Slot bar | — |
 | **START** | Open In-Game Menu / Pause | Close / Resume |
 | **MENU** | Clean Exit | Clean Exit |
@@ -47,18 +62,19 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3
 
 ## Installation (BYOD)
 
-1. Download the release ZIP for your game (`Zenonia1-MiyooMiniPlus-Port-BYOD.zip` or `Zenonia3-MiyooMiniPlus-Port-BYOD.zip`) or build from source.
+1. Download the release ZIP for your game (`ZenoniaX-MiyooMiniPlus-Port-BYOD.zip`) or build from source.
 2. Extract its contents into `/mnt/SDCARD/Roms/PORTS/` on your microSD card.
 3. Copy your own APK/IPA data files:
    - **Zenonia 1:** copy **`Zenonia1.apk`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia1/`.
+   - **Zenonia 2:** copy **`Zenonia2.apk`** into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia2/`.
    - **Zenonia 3:** copy **`Zenonia 3.apk`** (and optionally **`ZENONIA 3 v1.2.1.ipa`** for HD title/menu graphics) into `/mnt/SDCARD/Roms/PORTS/Games/Zenonia3/`.
-4. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia 1** or **Zenonia 3**.
+4. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia x**.
 
 ## Installation (FULL)
 
-1. Download the release ZIP for your game (`Zenonia1-MiyooMiniPlus-Port-FULL.zip` or `Zenonia3-MiyooMiniPlus-Port-FULL.zip`).
+1. Download the release ZIP for your game (`ZenoniaX-MiyooMiniPlus-Port-FULL.zip` or `ZenoniaMini-FULL.zip`).
 2. Extract its contents into `/mnt/SDCARD/Roms/PORTS/` on your microSD card.
-3. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia 1** or **Zenonia 3**.
+3. On your Miyoo, open **Games → Ports**, press **SELECT → Refresh all roms** (or **Import Ports**), and launch **Action RPG → Zenonia x**.
 
 ---
 
