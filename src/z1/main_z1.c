@@ -230,6 +230,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Failed to open APK: %s\n", apk_path);
         return 1;
     }
+    apk_preload_ram(&apk);
 
     void *so_buf = NULL;
     size_t so_size = 0;

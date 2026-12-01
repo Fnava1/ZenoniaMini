@@ -159,6 +159,18 @@ static void *hook_create_offscreen_fb(int w, int h) {
     return fb;
 }
 
+static int hook_get_action_dir(void *obj) {
+    if (!obj) return 0;
+    int d = *((const signed char *)obj + 0x44);
+    return (d >= 0 && d <= 3) ? d : 0;
+}
+
+static int hook_get_action_dir_old(void *obj) {
+    if (!obj) return 0;
+    int d = *((const signed char *)obj + 0x45);
+    return (d >= 0 && d <= 3) ? d : 0;
+}
+
 static void on_display_size_changed(MiyooDisplaySize sz) {
     miyoo_fb_set_stretch(sz == MIYOO_SIZE_STRETCHED);
     int new_h = (sz == MIYOO_SIZE_NATIVE) ? 300 : 240;
@@ -317,6 +329,7 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Failed to open APK: %s\n", apk_path);
         return 1;
     }
+    apk_preload_ram(&apk);
 
     void *so_buf = NULL;
     size_t so_size = 0;
@@ -379,6 +392,8 @@ int main(int argc, char **argv) {
         so_hook_symbol(&mod, "MC_grpCreateOffScreenFrameBuffer", (void *)hook_create_offscreen_fb);
         so_hook_symbol(&mod, "platformGetFramebufferHeight", (void *)hook_platform_fb_height);
         so_hook_symbol(&mod, "_ZN11CGsGraphics9GetHeightEv", (void *)hook_gfx_get_height);
+        so_hook_symbol(&mod, "_ZNK9CMvObject12GetActionDirEv", (void *)hook_get_action_dir);
+        so_hook_symbol(&mod, "_ZNK9CMvObject15GetActionDirOldEv", (void *)hook_get_action_dir_old);
         miyoo_menu_ux_init(&mod);
     }
     g_get_screen_fb   = (get_fb_fn)so_find_symbol(&mod, "MC_grpGetScreenFrameBuffer");

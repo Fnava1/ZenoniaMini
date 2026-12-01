@@ -180,15 +180,7 @@ static void *bionic_aeabi_memclr(void *dst, size_t n) {
 }
 
 static FILE *bionic_fopen(const char *path, const char *mode) {
-    FILE *fp = fopen(path, mode);
-    if (!fp) {
-        fprintf(stderr, "[bionic_fopen] MISS path='%s' mode='%s'\n",
-                path ? path : "(null)", mode ? mode : "");
-    } else {
-        fprintf(stderr, "[bionic_fopen] HIT  path='%s' mode='%s'\n",
-                path ? path : "(null)", mode ? mode : "");
-    }
-    return fp;
+    return fopen(path, mode);
 }
 
 static int bionic_fclose(FILE *f) {
@@ -245,18 +237,13 @@ typedef struct {
 } BionicStat32;
 
 static int bionic_access(const char *path, int mode) {
-    int rc = access(path, mode);
-    if (rc != 0) {
-        fprintf(stderr, "[bionic_access] MISS path='%s' mode=%d\n", path ? path : "(null)", mode);
-    }
-    return rc;
+    return access(path, mode);
 }
 
 static int bionic_stat(const char *path, BionicStat32 *bst) {
     struct stat gst;
     int rc = stat(path, &gst);
     if (rc != 0) {
-        fprintf(stderr, "[bionic_stat] MISS path='%s'\n", path ? path : "(null)");
         return rc;
     }
     if (!bst) return 0;
