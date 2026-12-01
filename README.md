@@ -1,6 +1,6 @@
 # ZenoniaMini
 
-ARMv7-A wrappers for **Zenonia 1 "Remastered"** (`Zenonia1.apk`) and **Zenonia 3: The Midgard Story "Remastered"** (`Zenonia 3.apk`) on the **Miyoo Mini Plus** (OnionOS).
+ARMv7-A wrappers for **Zenonia 1 "Remastered"**, **Zenonia 2 "Remastered"** and **Zenonia 3: The Midgard Story "Remastered"** on the **Miyoo Mini Plus** (OnionOS).
 
 ---
 
