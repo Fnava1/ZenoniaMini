@@ -171,6 +171,20 @@ static int hook_get_action_dir(void *obj) {
 }
 
 
+typedef int (*fn_gamestate_update_t)(void *);
+static fn_gamestate_update_t g_orig_gamestate_update = NULL;
+static int g_logic_frame_toggle = 0;
+
+static int hook_gamestate_update(void *self) {
+    if (is_pure_gameplay()) {
+        g_logic_frame_toggle ^= 1;
+        if (g_logic_frame_toggle) {
+            return 0; /* 30 Hz logic during gameplay while keeping 60 FPS render */
+        }
+    }
+    return g_orig_gamestate_update ? g_orig_gamestate_update(self) : 0;
+}
+
 static int hook_platform_fb_height(void) {
     return 300;
 }
@@ -680,7 +694,8 @@ int main(int argc, char **argv) {
                     }
                 }
             }
-            miyoo_pace_frame(&next_frame_ns, 16666667ULL);
+            uint64_t frame_ns = is_pure_gameplay() ? 33333333ULL : 16666667ULL;
+            miyoo_pace_frame(&next_frame_ns, frame_ns);
         }
         f++;
     }
