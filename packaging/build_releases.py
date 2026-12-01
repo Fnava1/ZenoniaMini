@@ -66,6 +66,14 @@ def main() -> None:
         extra_full_files=["Zenonia1.apk"],
     )
     build_game_zips(
+        game_label="Zenonia2",
+        pkg_dir=os.path.join(ROOT, "packaging", "z2", "PORTS"),
+        game_dir_name="Zenonia2",
+        wrapper_src=os.path.join(ROOT, "build", "zenonia2_wrapper.stripped"),
+        wrapper_name="zenonia2_wrapper",
+        extra_full_files=["Zenonia 2.apk"],
+    )
+    build_game_zips(
         game_label="Zenonia3",
         pkg_dir=os.path.join(ROOT, "packaging", "z3", "PORTS"),
         game_dir_name="Zenonia3",

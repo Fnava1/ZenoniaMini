@@ -137,7 +137,28 @@ int apk_open(ApkArchive *apk, const char *path) {
     return 0;
 }
 
+int apk_preload_ram(ApkArchive *apk) {
+    if (!apk || !apk->fp || apk->ram_buf) return 0;
+    if (fseek(apk->fp, 0, SEEK_END) != 0) return -1;
+    long sz = ftell(apk->fp);
+    if (sz <= 0) return -1;
+    uint8_t *buf = (uint8_t *)malloc((size_t)sz);
+    if (!buf) return -1;
+    fseek(apk->fp, 0, SEEK_SET);
+    if (fread(buf, 1, (size_t)sz, apk->fp) != (size_t)sz) {
+        free(buf);
+        return -1;
+    }
+    apk->ram_buf = buf;
+    apk->ram_size = (size_t)sz;
+    fprintf(stderr, "[apk_reader] Preloaded %.2f MB into RAM\n", (double)sz / (1024.0 * 1024.0));
+    return 0;
+}
+
 void apk_close(ApkArchive *apk) {
+    if (apk->ram_buf) {
+        free(apk->ram_buf);
+    }
     if (apk->entries) {
         for (size_t i = 0; i < apk->count; i++) {
             free(apk->entries[i].name);
@@ -168,6 +189,50 @@ size_t apk_file_size(const ApkArchive *apk, const char *name) {
 int apk_read_file(const ApkArchive *apk, const char *name, void **out_buf, size_t *out_size) {
     const ApkEntry *e = find_entry(apk, name);
     if (!e) return -1;
+
+    if (apk->ram_buf && (size_t)e->local_header_off + 30 <= apk->ram_size) {
+        const uint8_t *lfh = apk->ram_buf + e->local_header_off;
+        if (rd32(lfh) != 0x04034b50U) return -1;
+        uint16_t name_len = rd16(lfh + 26);
+        uint16_t extra_len = rd16(lfh + 28);
+        size_t data_off = (size_t)e->local_header_off + 30 + name_len + extra_len;
+        if (data_off + e->comp_size > apk->ram_size) return -1;
+        const uint8_t *src = apk->ram_buf + data_off;
+
+        if (e->method == 0) {
+            uint8_t *buf = (uint8_t *)malloc(e->uncomp_size + 1);
+            if (!buf) return -1;
+            if (e->uncomp_size > 0) memcpy(buf, src, e->uncomp_size);
+            buf[e->uncomp_size] = '\0';
+            *out_buf = buf;
+            *out_size = e->uncomp_size;
+            return 0;
+        }
+        if (e->method == 8) {
+            uint8_t *uncomp = (uint8_t *)malloc(e->uncomp_size + 1);
+            if (!uncomp) return -1;
+            z_stream zs;
+            memset(&zs, 0, sizeof(zs));
+            zs.next_in = (Bytef *)src;
+            zs.avail_in = e->comp_size;
+            zs.next_out = uncomp;
+            zs.avail_out = e->uncomp_size;
+            if (inflateInit2(&zs, -MAX_WBITS) != Z_OK) {
+                free(uncomp);
+                return -1;
+            }
+            int zrc = inflate(&zs, Z_FINISH);
+            inflateEnd(&zs);
+            if (zrc != Z_STREAM_END && zrc != Z_OK) {
+                free(uncomp);
+                return -1;
+            }
+            uncomp[e->uncomp_size] = '\0';
+            *out_buf = uncomp;
+            *out_size = e->uncomp_size;
+            return 0;
+        }
+    }
 
     uint8_t lfh[30];
     fseek(apk->fp, (long)e->local_header_off, SEEK_SET);

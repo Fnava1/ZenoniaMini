@@ -1,0 +1,28 @@
+#!/bin/sh
+GameName="Zenonia 2"
+GameDir="Zenonia2"
+GameExecutable="launch.sh"
+GameDataFile="Zenonia 2.apk"
+KillAudioserver=1
+PerformanceMode=1
+Arguments=""
+
+unset LD_PRELOAD
+PORTDIR="$(dirname "$0")"
+
+if [ -d "$PORTDIR/Games/Zenonia2" ]; then
+    GAMEDIR="$PORTDIR/Games/Zenonia2"
+elif [ -d "$PORTDIR/../../Games/Zenonia2" ]; then
+    GAMEDIR="$PORTDIR/../../Games/Zenonia2"
+elif [ -d "$PORTDIR/../Games/Zenonia2" ]; then
+    GAMEDIR="$PORTDIR/../Games/Zenonia2"
+else
+    GAMEDIR="/mnt/SDCARD/Roms/PORTS/Games/Zenonia2"
+fi
+
+if [ -f "/mnt/SDCARD/Emu/PORTS/launch_standalone.sh" ]; then
+    /mnt/SDCARD/Emu/PORTS/launch_standalone.sh "$GameName" "$GameDir" "$GameExecutable" "$Arguments" "$GameDataFile" "$KillAudioserver" "$PerformanceMode"
+else
+    cd "$GAMEDIR"
+    ./launch.sh
+fi

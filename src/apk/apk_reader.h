@@ -17,9 +17,12 @@ typedef struct {
     FILE *fp;
     ApkEntry *entries;
     size_t count;
+    uint8_t *ram_buf;
+    size_t ram_size;
 } ApkArchive;
 
 int apk_open(ApkArchive *apk, const char *path);
+int apk_preload_ram(ApkArchive *apk);
 void apk_close(ApkArchive *apk);
 int apk_exists(const ApkArchive *apk, const char *name);
 size_t apk_file_size(const ApkArchive *apk, const char *name);

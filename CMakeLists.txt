@@ -50,3 +50,9 @@ add_executable(zenonia1_wrapper
     src/z1/miyoo_audio_z1.c
 )
 target_link_libraries(zenonia1_wrapper PRIVATE zenonia_core)
+
+add_executable(zenonia2_wrapper
+    src/z2/main_z2.c
+    src/z2/miyoo_audio_z2.c
+)
+target_link_libraries(zenonia2_wrapper PRIVATE zenonia_core)

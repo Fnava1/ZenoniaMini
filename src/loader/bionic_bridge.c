@@ -328,6 +328,7 @@ static const SymEntry g_sym_table[] = {
     { "snprintf", (void *)snprintf },
     { "vsprintf", (void *)vsprintf },
     { "atoi", (void *)atoi },
+    { "labs", (void *)labs },
     { "malloc", (void *)malloc },
     { "free", (void *)free },
     { "access", (void *)bionic_access },
