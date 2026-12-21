@@ -5,6 +5,7 @@ ARMv7-A wrappers for **Zenonia 1 "Remastered"**, **Zenonia 2 "Remastered"** and 
 ---
 
 ## Notes
+Be careful! The bug testing period wasn't long enough to confirm that the three games play seamlessly. Report any bugs you encounter.
 
 ### Zenonia 1 
 - **Display**: Native `320×240` scaled **2× integer (`640×480`)**
