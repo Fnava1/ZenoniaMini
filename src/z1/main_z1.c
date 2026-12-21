@@ -79,6 +79,8 @@ static void *g_env = NULL;
 typedef void *(*gameui_inst_fn)(void);
 typedef int (*gameui_flag_fn)(void *ui);
 typedef int (*gameui_qs_fn)(void *ui, int gs_vkey);
+typedef void *(*uimgr_popup_fn)(void *uimgr);
+typedef int (*scriptmgr_flag_fn)(void *sm);
 
 typedef void *(*objmgr_player_fn)(void *om);
 typedef void (*player_action_fn)(void *player);
@@ -93,6 +95,11 @@ static gameui_flag_fn g_gameui_ismain = NULL;
 static gameui_flag_fn g_gameui_iswmap = NULL;
 static gameui_flag_fn g_sayui_isopen = NULL;
 static gameui_qs_fn g_gameui_keypress_qs = NULL;
+
+static void **g_scriptmgr_singleton_ptr = NULL;
+static scriptmgr_flag_fn g_scriptmgr_isrun = NULL;
+static void **g_uimgr_singleton_ptr = NULL;
+static uimgr_popup_fn g_uimgr_get_popup = NULL;
 
 static void **g_objmgr_singleton_ptr = NULL;
 static objmgr_player_fn g_objmgr_get_player = NULL;
@@ -124,7 +131,7 @@ static void hook_sound_suspend(void *snd) {
 static void try_pending_attack(void *player) {
     if (g_attack_pending <= 0 || !player || !g_player_on_action) return;
     g_player_on_action(player);
-    if (g_player_is_attacking && g_player_is_attacking(player)) {
+    if (!is_pure_gameplay() || (g_player_is_attacking && g_player_is_attacking(player))) {
         g_attack_pending = 0;
     }
 }
@@ -147,10 +154,31 @@ static int is_pure_gameplay(void) {
     if (g_gameui_ismain && g_gameui_ismain(ui)) return 0;
     if (g_gameui_iswmap && g_gameui_iswmap(ui)) return 0;
     if (g_sayui_isopen && g_sayui_isopen((char *)ui + 4)) return 0;
+    if (g_scriptmgr_singleton_ptr && g_scriptmgr_isrun) {
+        void *sm = *g_scriptmgr_singleton_ptr;
+        if (sm && g_scriptmgr_isrun(sm)) return 0;
+    }
+    if (g_uimgr_singleton_ptr && g_uimgr_get_popup) {
+        void *um = *g_uimgr_singleton_ptr;
+        if (um && g_uimgr_get_popup(um)) return 0;
+    }
     return 1;
 }
 
+static int g_swallowed_attack = 0;
+static int g_swallowed_qs = 0;
+
 static void on_key_event(int pressed, int gsvkey) {
+    if (!pressed) {
+        if (gsvkey == -5 && g_swallowed_attack) {
+            g_swallowed_attack = 0;
+            return;
+        }
+        if ((gsvkey == '1' || gsvkey == '3' || gsvkey == '7' || gsvkey == '0') && g_swallowed_qs) {
+            g_swallowed_qs = 0;
+            return;
+        }
+    }
     if (is_pure_gameplay() && g_gameui_singleton_ptr) {
         int qs_vkey = -1;
         switch (gsvkey) {
@@ -160,24 +188,22 @@ static void on_key_event(int pressed, int gsvkey) {
             case '0': qs_vkey = 9; break; /* R1 -> Slot 4 */
             default: break;
         }
-        if (qs_vkey >= 0 && g_gameui_keypress_qs) {
-            if (pressed) {
-                void *ui = *g_gameui_singleton_ptr;
-                if (ui) g_gameui_keypress_qs(ui, qs_vkey);
-            }
+        if (qs_vkey >= 0 && g_gameui_keypress_qs && pressed) {
+            void *ui = *g_gameui_singleton_ptr;
+            if (ui) g_gameui_keypress_qs(ui, qs_vkey);
+            g_swallowed_qs = 1;
             return;
         }
         /* Attack (A = -5) while walking: queue OnAction without interrupting held D-Pad */
-        if (gsvkey == -5 && miyoo_input_is_dpad_held() &&
+        if (gsvkey == -5 && pressed && miyoo_input_is_dpad_held() &&
             g_objmgr_singleton_ptr && g_objmgr_get_player && g_player_on_action) {
-            if (pressed) {
-                void *om = *g_objmgr_singleton_ptr;
-                void *player = om ? g_objmgr_get_player(om) : NULL;
-                if (player) {
-                    g_attack_pending = 20;
-                    try_pending_attack(player);
-                }
+            void *om = *g_objmgr_singleton_ptr;
+            void *player = om ? g_objmgr_get_player(om) : NULL;
+            if (player) {
+                g_attack_pending = 10;
+                try_pending_attack(player);
             }
+            g_swallowed_attack = 1;
             return;
         }
     } else {
@@ -256,6 +282,11 @@ int main(int argc, char **argv) {
     g_gameui_iswmap = (gameui_flag_fn)so_find_symbol(&mod, "_ZN9CMvGameUI14IsOpenWorldMapEv");
     g_sayui_isopen = (gameui_flag_fn)so_find_symbol(&mod, "_ZN6CSayUI8IsOpenedEv");
     g_gameui_keypress_qs = (gameui_qs_fn)so_find_symbol(&mod, "_ZN9CMvGameUI17KeyPressQuickSlotE6GsVKey");
+
+    g_scriptmgr_singleton_ptr = (void **)so_find_symbol(&mod, "_ZN12CGsSingletonI14CGameScriptMgrE13ms_pSingletonE");
+    g_scriptmgr_isrun = (scriptmgr_flag_fn)so_find_symbol(&mod, "_ZN14CGameScriptMgr5IsRunEv");
+    g_uimgr_singleton_ptr = (void **)so_find_symbol(&mod, "_ZN12CGsSingletonI8CGsUIMgrE13ms_pSingletonE");
+    g_uimgr_get_popup = (uimgr_popup_fn)so_find_symbol(&mod, "_ZN8CGsUIMgr15GetCurrentPopupEv");
 
     g_objmgr_singleton_ptr = (void **)so_find_symbol(&mod, "_ZN12CGsSingletonI12CMvObjectMgrE13ms_pSingletonE");
     g_objmgr_get_player = (objmgr_player_fn)so_find_symbol(&mod, "_ZN12CMvObjectMgr9GetPlayerEv");
